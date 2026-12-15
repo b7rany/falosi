@@ -47,6 +47,14 @@ jobs:
       - name: Sync Capacitor Android
         run: pnpm exec cap sync android
 
+      - name: Install ImageMagick
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+
+      - name: Prepare Android branding assets
+        run: bash .github/scripts/prepare-android-assets.sh
+
       - name: Build debug APK
         working-directory: android
         run: bash ./gradlew assembleDebug --no-daemon
