@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowDownUp,
@@ -11,6 +11,7 @@ import {
   RefreshCw,
   Search,
   Settings,
+  Sparkles,
   SlidersHorizontal,
   Wifi,
 } from "lucide-react";
@@ -66,7 +67,7 @@ function RateCard({ item }: { item: Currency }) {
   return <div className="rate-card"><div className="currency-main"><span className="flag">{item.flag}</span><div><strong>{item.name}</strong><small>{item.code} / YER{item.estimated ? " · تقديري" : ""}</small></div></div><div className="rate-values"><div><small>شراء</small><b className="buy">{format(item.buy)}</b></div><div><small>بيع</small><b className="sell">{format(item.sell)}</b></div></div><Change value={item.change} /></div>;
 }
 
-function Header({ tab, onRefresh }: { tab: Tab; onRefresh: () => void }) {
+function Header({ tab }: { tab: Tab }) {
   const labels: Record<Tab, string> = { arab: "العملات العربية", world: "العملات الأجنبية", convert: "تحويل العملات", gold: "أسعار الذهب", settings: "الإعدادات" };
   return (
     <header className="topbar app-header" dir="rtl">
@@ -76,9 +77,6 @@ function Header({ tab, onRefresh }: { tab: Tab; onRefresh: () => void }) {
         </div>
         <div className="brand-copy"><h1>فلوسي</h1><span>{labels[tab]}</span></div>
       </div>
-      <button className="icon-button refresh-button" type="button" onClick={onRefresh} aria-label="تحديث الصفحة" title="تحديث الصفحة">
-        <RefreshCw size={19} />
-      </button>
     </header>
   );
 }
@@ -87,12 +85,12 @@ function MarketBanner({ market, setMarket }: { market: Market; setMarket: (marke
   return <div className="market-switch"><span>السوق اليمني</span><div><button className={market === "aden" ? "active" : ""} onClick={() => setMarket("aden")}>عدن <small>جديد</small></button><button className={market === "sanaa" ? "active" : ""} onClick={() => setMarket("sanaa")}>صنعاء <small>قديم</small></button></div></div>;
 }
 
-function Rates({ type, market, rates, lastSync, online }: { online: boolean; type: "arab" | "world"; market: Market; rates: Record<Market, Currency[]>; lastSync: string }) {
+function Rates({ type, market, rates, lastSync, online, onRefresh }: { online: boolean; type: "arab" | "world"; market: Market; rates: Record<Market, Currency[]>; lastSync: string; onRefresh: () => void }) {
   const [query, setQuery] = useState(""); const [sortOpen, setSortOpen] = useState(false); const [sortBy, setSortBy] = useState<"newest" | "oldest" | "high" | "low" | "az" | "za">("newest");
   const items = rates[market].filter((i) => (type === "arab" ? arabCurrencies : worldCurrencies).some((base) => base.code === i.code) && (i.name.includes(query) || i.code.toLowerCase().includes(query.toLowerCase())));
   const displayedItems = [...items].sort((a, b) => sortBy === "az" ? a.name.localeCompare(b.name, "ar") : sortBy === "za" ? b.name.localeCompare(a.name, "ar") : sortBy === "high" ? b.buy - a.buy : sortBy === "low" ? a.buy - b.buy : sortBy === "oldest" ? a.updatedAt.localeCompare(b.updatedAt) : b.updatedAt.localeCompare(a.updatedAt));
   const marketInfo = marketMeta[market];
-  return <><section className={`hero-card ${market}`}><div><span className="eyebrow"><span className="live-dot" /> أسعار {marketInfo.label}</span><h2>سعر الريال اليمني<br /><em>في سوق {marketInfo.label}</em></h2><p>{marketInfo.edition}</p></div><div className="hero-coin">﷼</div></section><div className="update-row"><span><Clock3 size={14} /> آخر تحديث: {lastSync}</span><span className="source"><Wifi size={13} /> {online ? "متصل" : "غير متصل"}</span></div><div className="search-box"><Search size={18} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ابحث عن عملة..." /></div><div className="section-title"><div><h3>{type === "arab" ? "العملات العربية" : "العملات الأجنبية"}</h3><p>أسعار السوق مقابل الريال اليمني</p></div><div className="list-actions"><span className="count">{items.length} عملة</span><div className="sort-wrap"><button className="sort-button" onClick={() => setSortOpen(!sortOpen)}><SlidersHorizontal size={13} /> فرز</button>{sortOpen && <div className="sort-menu"><div className="sort-menu-title">ترتيب العملات</div>{([['newest', 'آخر تحديث: الأحدث أولًا'], ['oldest', 'آخر تحديث: الأقدم أولًا'], ['high', 'السعر: الأعلى أولًا'], ['low', 'السعر: الأقل أولًا'], ['az', 'الاسم: أ - ي'], ['za', 'الاسم: ي - أ']] as const).map(([value, label]) => <button key={value} className={sortBy === value ? "chosen" : ""} onClick={() => { setSortBy(value); setSortOpen(false); }}>{label}{sortBy === value && <Check size={13} />}</button>)}</div>}</div></div></div><div className="rate-list">{displayedItems.map((item) => <RateCard key={item.code} item={item} />)}</div></>;
+  return <><section className={`hero-card ${market}`}><div><h2>سعر الريال اليمني<br /><em>في سوق {marketInfo.label}</em></h2><p>{marketInfo.edition}</p></div></section><div className="update-row"><span><Clock3 size={14} /> آخر تحديث: {lastSync}</span><span className="source"><Wifi size={13} /> {online ? "متصل" : "غير متصل"}</span></div><div className="search-box search-box-with-refresh"><Search size={16} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ابحث عن عملة..." /><button className="list-refresh-button" type="button" onClick={onRefresh} aria-label="تحديث جميع الأسعار" title="تحديث جميع الأسعار"><RefreshCw size={15} /></button></div><div className="section-title"><div><h3>{type === "arab" ? "العملات العربية" : "العملات الأجنبية"}</h3><p>أسعار السوق مقابل الريال اليمني</p></div><div className="list-actions"><span className="count">{items.length} عملة</span><div className="sort-wrap"><button className="sort-button" onClick={() => setSortOpen(!sortOpen)}><SlidersHorizontal size={13} /> فرز</button>{sortOpen && <div className="sort-menu"><div className="sort-menu-title">ترتيب العملات</div>{([['newest', 'آخر تحديث: الأحدث أولًا'], ['oldest', 'آخر تحديث: الأقدم أولًا'], ['high', 'السعر: الأعلى أولًا'], ['low', 'السعر: الأقل أولًا'], ['az', 'الاسم: أ - ي'], ['za', 'الاسم: ي - أ']] as const).map(([value, label]) => <button key={value} className={sortBy === value ? "chosen" : ""} onClick={() => { setSortBy(value); setSortOpen(false); }}>{label}{sortBy === value && <Check size={13} />}</button>)}</div>}</div></div></div><div className="rate-list">{displayedItems.map((item) => <RateCard key={item.code} item={item} />)}</div></>;
 }
 
 function Convert({ market, rates }: { market: Market; rates: Record<Market, Currency[]> }) {
@@ -121,7 +119,7 @@ function SettingsPage({ prefs, setPrefs, onClear }: { prefs: Prefs; setPrefs: (p
       {row("الخانات العشرية", "decimals", [[0, "0"], [2, "2"], [3, "3"]])}
       {row("التحديث التلقائي", "auto", [[0, "متوقف"], [1, "دقيقة"], [5, "5 دقائق"], [15, "15 دقيقة"]])}
     </div><button className="secret-contact" onClick={onClear}><strong>مسح الأسعار المحفوظة وإعادة التحميل</strong></button></div>
-    <div className="about-card"><div><strong>فلوسي</strong><p>إعداد وبرمجة: طارق البحراني · الأسعار استرشادية</p></div><span>V 1.1</span></div></section>;
+    <div className="about-card"><strong>إعداد وبرمجة:</strong><strong>طارق البحراني</strong><span>الإصدار V1.1.0</span></div></section>;
 }
 
 export default function Home() {
@@ -130,6 +128,18 @@ export default function Home() {
   const [snap, setSnap] = useState<Snapshot | null>(loadSnapshot);
   const [online, setOnline] = useState(false); const [toast, setToast] = useState("");
   const [systemDark, setSystemDark] = useState(() => window.matchMedia("(prefers-color-scheme: dark)").matches);
+  const [showReleaseNotes, setShowReleaseNotes] = useState(false);
+  const touchStartY = useRef<number | null>(null);
+  const releaseVersion = "1.1.0";
+  useEffect(() => {
+    try {
+      if (localStorage.getItem("flousy-seen-version") !== releaseVersion) setShowReleaseNotes(true);
+    } catch { setShowReleaseNotes(true); }
+  }, []);
+  const dismissReleaseNotes = () => {
+    try { localStorage.setItem("flousy-seen-version", releaseVersion); } catch { /* تجاهل */ }
+    setShowReleaseNotes(false);
+  };
   decimals = prefs.decimals;
   void calculate;
   const sync = async (manual = false) => {
@@ -152,7 +162,7 @@ export default function Home() {
     return { aden: build("aden"), sanaa: build("sanaa") };
   }, [snap]);
   const lastSync = snap?.syncedAt || "لا توجد بيانات بعد";
-  const content = tab === "arab" || tab === "world" ? <Rates type={tab} market={market} rates={rates} lastSync={lastSync} online={online} />
+  const content = tab === "arab" || tab === "world" ? <Rates type={tab} market={market} rates={rates} lastSync={lastSync} online={online} onRefresh={() => void sync(true)} />
     : tab === "convert" ? <Convert market={market} rates={rates} />
     : tab === "gold" ? <GoldPage market={market} gold={snap?.gold ?? { aden: [], sanaa: [] }} />
     : <SettingsPage prefs={prefs} setPrefs={(p) => { setPrefs(p); setMarket(p.market); }} onClear={() => { try { localStorage.removeItem("flousy-rates-v1"); } catch { /* تجاهل */ } setSnap(null); void sync(true); }} />;
@@ -184,12 +194,35 @@ export default function Home() {
         .app-shell .hero-card.sanaa { background-image:url('/sanaa-city.jpg') !important; }
         .app-shell .hero-card h2 { font-size:clamp(16px,4vw,20px); }
         .app-shell h1, .app-shell h2, .app-shell h3, .app-shell strong, .app-shell b { font-weight:800; }
+        .app-shell .search-box-with-refresh { gap:7px; min-height:42px; padding:4px 9px; }
+        .app-shell .search-box-with-refresh > svg { width:15px; height:15px; flex:0 0 15px; }
+        .app-shell .search-box-with-refresh input { min-width:0; font-size:12px; }
+        .app-shell .list-refresh-button { width:30px; height:30px; flex:0 0 30px; display:grid; place-items:center; border:0; border-radius:9px; background:#e8f1e9; color:#55785d; }
+        .app-shell .about-card { width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; margin:24px 0 10px; padding:18px 10px; text-align:center; border-top:1px solid #e1e7e0; }
+        .app-shell .about-card > strong:first-child { font-size:14px; color:inherit; }
+        .app-shell .about-card > strong:nth-child(2) { font-size:19px; color:#55785d; }
+        .app-shell .about-card > span { margin:2px 0 0; color:#89968b; font-size:13px; font-weight:700; }
+        .app-shell .hero-card > div:first-child { max-width:100%; }
+        .app-shell .hero-card h2 { margin-top:0; }
+        .theme-dark .list-refresh-button { background:#39483d; color:#d5e0d6; }
+        .theme-dark .about-card { border-color:#3d4940; }
+        .release-overlay { position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center; padding:22px; background:rgba(9,22,15,.68); backdrop-filter:blur(5px); }
+        .release-dialog { width:min(100%,390px); padding:25px 22px 20px; border:1px solid rgba(255,255,255,.35); border-radius:24px; background:#fff; color:#24352a; box-shadow:0 22px 70px rgba(0,0,0,.28); text-align:right; direction:rtl; }
+        .release-icon { width:48px; height:48px; display:grid; place-items:center; margin-bottom:13px; border-radius:15px; background:#eaf3eb; color:#477b50; }
+        .release-dialog h2 { margin:0 0 5px; font-size:21px; color:#203c29; }
+        .release-version { display:inline-block; margin-bottom:16px; color:#66816a; font-size:12px; font-weight:800; }
+        .release-dialog ul { margin:0; padding:0 19px 0 0; color:#526157; font-size:14px; line-height:1.9; }
+        .release-dialog button { width:100%; min-height:46px; margin-top:20px; border:0; border-radius:13px; background:#477b50; color:#fff; font-size:15px; font-weight:800; }
+        .theme-dark .release-dialog { background:#202b23; color:#e8efe9; border-color:#46554a; }
+        .theme-dark .release-dialog h2 { color:#f0f6f1; }
+        .theme-dark .release-dialog ul { color:#c4d0c6; }
         @media (max-width:520px) { .app-shell .content { padding-inline:14px; } }
       `}</style>
       <div className="phone-frame">
-        <Header tab={tab} onRefresh={() => void sync(true)} />
+        {showReleaseNotes && <div className="release-overlay" role="dialog" aria-modal="true" aria-labelledby="release-title"><section className="release-dialog"><div className="release-icon"><Sparkles size={25} /></div><h2 id="release-title">أهلاً بك في تحديث فلوسي الجديد</h2><span className="release-version">الإصدار V{releaseVersion}</span><ul><li>تحسين عرض قوائم العملات العربية والأجنبية.</li><li>تسهيل تحديث أسعار العملات والذهب من زر واحد.</li><li>إضافة التحديث بالسحب لأسفل في القوائم.</li><li>تحسينات على الواجهة وصفحة الإعدادات.</li></ul><button type="button" onClick={dismissReleaseNotes}>فهمت، متابعة التطبيق</button></section></div>}
+        <Header tab={tab} />
         {toast && <div className="toast"><Check size={15} /> {toast}</div>}
-        <main className="content">
+        <main className="content" onTouchStart={(event) => { touchStartY.current = event.currentTarget.scrollTop <= 1 && event.touches.length === 1 ? event.touches[0].clientY : null; }} onTouchEnd={(event) => { const start = touchStartY.current; touchStartY.current = null; if (start !== null && event.currentTarget.scrollTop <= 1 && event.changedTouches[0].clientY - start > 75 && tab !== "settings" && tab !== "convert") void sync(true); }}>
           {tab !== "settings" && <MarketBanner market={market} setMarket={setMarket} />}
           {content}
         </main>
