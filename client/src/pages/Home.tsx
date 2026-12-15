@@ -129,13 +129,8 @@ export default function Home() {
   const [online, setOnline] = useState(false); const [toast, setToast] = useState("");
   const [systemDark, setSystemDark] = useState(() => window.matchMedia("(prefers-color-scheme: dark)").matches);
   const [showReleaseNotes, setShowReleaseNotes] = useState(false);
-  const [showSplash, setShowSplash] = useState(true);
   const touchStartY = useRef<number | null>(null);
   const releaseVersion = "1.1.0";
-  useEffect(() => {
-    const timer = window.setTimeout(() => setShowSplash(false), 2000);
-    return () => window.clearTimeout(timer);
-  }, []);
   useEffect(() => {
     try {
       if (localStorage.getItem("flousy-seen-version") !== releaseVersion) setShowReleaseNotes(true);
@@ -211,9 +206,6 @@ export default function Home() {
         .app-shell .hero-card h2 { margin-top:0; }
         .theme-dark .list-refresh-button { background:#39483d; color:#d5e0d6; }
         .theme-dark .about-card { border-color:#3d4940; }
-        .app-splash-overlay { position:fixed; inset:0; z-index:200; display:flex; align-items:center; justify-content:center; overflow:hidden; background:#fff; }
-        .app-splash-overlay img { display:block; width:100%; height:100%; object-fit:contain; }
-        .theme-dark .app-splash-overlay { background:#101810; }
         .release-overlay { position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center; padding:22px; background:rgba(9,22,15,.68); backdrop-filter:blur(5px); }
         .release-dialog { width:min(100%,390px); padding:25px 22px 20px; border:1px solid rgba(255,255,255,.35); border-radius:24px; background:#fff; color:#24352a; box-shadow:0 22px 70px rgba(0,0,0,.28); text-align:right; direction:rtl; }
         .release-icon { width:48px; height:48px; display:grid; place-items:center; margin-bottom:13px; border-radius:15px; background:#eaf3eb; color:#477b50; }
@@ -227,7 +219,6 @@ export default function Home() {
         @media (max-width:520px) { .app-shell .content { padding-inline:14px; } }
       `}</style>
       <div className="phone-frame">
-        {showSplash && <div className="app-splash-overlay" aria-label="شاشة بداية فلوسي"><img src="/app-assets/splash-screen.png" alt="فلوسي" /></div>}
         {showReleaseNotes && <div className="release-overlay" role="dialog" aria-modal="true" aria-labelledby="release-title"><section className="release-dialog"><div className="release-icon"><Sparkles size={25} /></div><h2 id="release-title">أهلاً بك في تحديث فلوسي الجديد</h2><span className="release-version">الإصدار V{releaseVersion}</span><ul><li>تحسين عرض قوائم العملات العربية والأجنبية.</li><li>تسهيل تحديث أسعار العملات والذهب من زر واحد.</li><li>إضافة التحديث بالسحب لأسفل في القوائم.</li><li>تحسينات على الواجهة وصفحة الإعدادات.</li></ul><button type="button" onClick={dismissReleaseNotes}>فهمت، متابعة التطبيق</button></section></div>}
         <Header tab={tab} />
         {toast && <div className="toast"><Check size={15} /> {toast}</div>}
