@@ -119,7 +119,7 @@ function SettingsPage({ prefs, setPrefs, onClear }: { prefs: Prefs; setPrefs: (p
       {row("الخانات العشرية", "decimals", [[0, "0"], [2, "2"], [3, "3"]])}
       {row("التحديث التلقائي", "auto", [[0, "متوقف"], [1, "دقيقة"], [5, "5 دقائق"], [15, "15 دقيقة"]])}
     </div><button className="secret-contact" onClick={onClear}><strong>مسح الأسعار المحفوظة وإعادة التحميل</strong></button></div>
-    <div className="about-card"><strong>إعداد وبرمجة:</strong><strong>طارق البحراني</strong><span>الإصدار V1.1.0</span></div></section>;
+    <div className="about-card"><strong>إعداد وبرمجة:</strong><strong>طارق البحراني</strong><span>الإصدار V1.1.1</span></div></section>;
 }
 
 export default function Home() {
@@ -130,7 +130,7 @@ export default function Home() {
   const [systemDark, setSystemDark] = useState(() => window.matchMedia("(prefers-color-scheme: dark)").matches);
   const [showReleaseNotes, setShowReleaseNotes] = useState(false);
   const touchStartY = useRef<number | null>(null);
-  const releaseVersion = "1.1.0";
+  const releaseVersion = "1.1.1";
   useEffect(() => {
     try {
       if (localStorage.getItem("flousy-seen-version") !== releaseVersion) setShowReleaseNotes(true);
