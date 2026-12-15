@@ -191,7 +191,7 @@ export default function Home() {
         .app-shell .hero-card .hero-coin { position:relative; z-index:2; background:rgba(0,80,48,.72); color:#fff; transform:none; }
         .app-shell .hero-card:before { content:""; position:absolute; inset:0; z-index:1; background:linear-gradient(270deg,rgba(8,43,29,.90) 0%,rgba(8,63,40,.58) 48%,rgba(5,56,36,.12) 100%); }
         .app-shell .hero-card.aden { background-image:url('/aden-city.jpg') !important; }
-        .app-shell .hero-card.sanaa { background-image:url("https://upload.wikimedia.org/wikipedia/commons/2/20/Old_Town_of_Sana%27a_%28%D8%B5%D9%86%D8%B9%D8%A7%D8%A1_%D8%A7%D9%84%D9%82%D8%AF%D9%8A%D9%85%D8%A9%29_%282286139179%29.jpg") !important; }
+        .app-shell .hero-card.sanaa { background-image:url('/sanaa-city.jpg') !important; }
         .app-shell .hero-card h2 { font-size:clamp(16px,4vw,20px); }
         .app-shell h1, .app-shell h2, .app-shell h3, .app-shell strong, .app-shell b { font-weight:800; }
         .app-shell .search-box-with-refresh { gap:7px; min-height:42px; padding:4px 9px; }
