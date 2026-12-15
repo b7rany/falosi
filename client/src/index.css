@@ -98,3 +98,24 @@ button { cursor: pointer; border: 0; }
 .app-shell.theme-dark .bottom-nav button.selected { color:#edf2ed !important; background:#435448 !important; }
 .app-shell.theme-dark .primary-button,.app-shell.theme-dark .calc-grid button.equals { background:#627e68 !important; box-shadow:none !important; }
 .app-shell.theme-dark .buy,.app-shell.theme-dark .source,.app-shell.theme-dark .page-heading h2 em { color:#bfd2c3 !important; }
+
+/* Final approved placement for market selector and currency list actions */
+.app-shell .search-market-row { display:flex; align-items:center; gap:8px; margin:14px 0 16px; direction:rtl; }
+.app-shell .search-market-row .search-box { flex:1 1 auto; min-width:0; margin:0; height:42px; }
+.app-shell .search-market-row .market-switch { flex:0 0 auto; margin:0; padding:3px; border:0; background:transparent; }
+.app-shell .search-market-row .market-switch > div { gap:3px; padding:2px; border-radius:10px; }
+.app-shell .search-market-row .market-switch button { min-width:48px; height:32px; padding:0 7px; font-size:11px; }
+.app-shell .section-title { align-items:center; gap:8px; margin:5px 0 12px; }
+.app-shell .section-title > div:first-child { min-width:0; }
+.app-shell .section-title h3 { white-space:nowrap; font-size:17px; }
+.app-shell .section-title p { white-space:nowrap; font-size:10px; }
+.app-shell .list-actions { flex:0 0 auto; gap:7px; }
+.app-shell .list-actions .list-refresh-button { width:34px; height:32px; flex-basis:34px; border:1px solid #d8e9de; }
+.app-shell .list-actions .sort-button { height:32px; padding:0 9px; font-size:11px; }
+.app-shell .list-actions .count { padding:7px 9px; font-size:11px; white-space:nowrap; }
+.app-shell .page-heading.convert-heading,.app-shell .page-heading.gold-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.app-shell .page-heading.convert-heading > div:first-child,.app-shell .page-heading.gold-heading > div:first-child { min-width:0; }
+.app-shell .page-heading .market-switch { flex:0 0 auto; margin:0; padding:3px; border:0; background:transparent; }
+.app-shell .page-heading .market-switch > div { gap:3px; padding:2px; }
+.app-shell .page-heading .market-switch button { min-width:50px; height:33px; padding:0 7px; }
+.app-shell .gold-heading h2 { margin-top:5px; }
